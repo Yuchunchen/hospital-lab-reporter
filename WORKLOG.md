@@ -1,5 +1,17 @@
 # WORKLOG
 
+## 2026-11-25 — sync patterns：ALP 玉里新版參考值起日 2025-06-04 → 2025-05-23
+
+- 作者：claude（Claude Code，vhyl；patterns 由 Cowork 改 catalog、本機 release）
+- 範圍：sync-script + build（三個 html 重產）
+- 變更：修改
+- 檔案：hospital-lab-dialysis.html、hospital-lab-ckd.html、hospital-lab-data.html（皆為 sync／build 產出）
+- 原因：patterns 把 ALP 的 vhyl 第二筆 refHistory `validFrom` 由 `2025-06-04` 改為 `2025-05-23`（依 HIS 參考值設定表 `OPDUSR.EXMLIMT` 的生效日；原值是報告首見日推定）。2025-05-23～06-03 的玉里 ALP 報告原本被套舊參考值（男 40–129、女 35–104）。上下限未改。
+- 內容：`node sync-patterns.js`，未改任何程式。dialysis、ckd 兩個 html 另帶出 2026-11-08 已在 `core/` 遮蔽、當時未重產的病歷號範例（placeholder、註解、錯誤訊息改為假值 `000000123X`／`123X`），即該則「未做」所列的待重產項目。
+- 測試：sync 成功；三個 html 的 patterns 區塊各有 1 處 `validFrom:'2025-05-23'`。patterns 端 `resolveRef('ALP','vhyl',…)`：2025-05-22 男→{40,129}、2025-05-23 男→{50,116}、2025-05-30 女→{46,122}；vhtt 2025-05-30 男→{34,104}。**未在瀏覽器實際開啟驗證**。
+- 影響：重新整理 html 生效；只影響玉里 2025-05-23～06-03 的 ALP 判讀，台東不受影響。
+- 相依：patterns 同日 release；viewer 同日 sync。
+
 ## 2026-11-10 — 規則檔改名 AGENTS.md，CLAUDE.md 改為匯入
 
 - 作者：claude（Claude 桌面對話連結 VHYL；YC 2026-11-10 指示由 Claude 完成）

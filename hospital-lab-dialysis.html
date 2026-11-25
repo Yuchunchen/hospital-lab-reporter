@@ -244,7 +244,7 @@ body {
           <label>病歷號清單（一行一個，或以逗號 / 分號 / 空白分隔）</label>
           <textarea id="chartnoInput" rows="3"
             style="width:100%; padding:8px 10px; border:1px solid #ced4da; border-radius:4px; font-family:inherit; font-size:13px; resize:vertical;"
-            placeholder="[病歷號]&#10;[病歷號]"></textarea>
+            placeholder="000000123X&#10;000000123X"></textarea>
         </div>
         <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap">
           <div style="display:flex; gap:8px">
@@ -339,7 +339,7 @@ body {
 'use strict';
 // ════════════════════════════════════════════════════════════════════════════
 // PATTERNS BLOCK (built by build.js, source: hospital-lab-patterns repo)
-//   Synced at: 2026-11-05T10:43:55.533Z
+//   Synced at: 2026-11-25T09:42:39.842Z
 // ════════════════════════════════════════════════════════════════════════════
 'use strict';
 
@@ -576,7 +576,7 @@ const CATALOG = [
       { machine:'*', refLo:34, refHi:130, validFrom:'1900-01-01', source:'migration 起點 — universal ref 既有值' },
       { machine:'vhtt', refLo:34, refHi:104, validFrom:'1900-01-01', source:'time-dim rescan 2026-06-24 cohort(19pt)確認穩定單版 2020→2026 未改;原 2026-05-28 觸發日修為 migration base — see docs/cross-reference-vhtt-2026-05-28.md' },
       { machine:'vhyl', refLo:35, refHi:129, refLoM:40, refHiM:129, refLoF:35, refHiF:104, validFrom:'1900-01-01', source:'auto-crawl time-version 玉里舊 ref([病歷號] 實掃 2024-08~2025-04-15);真正起始未知,用 1900 作 migration base' },
-      { machine:'vhyl', refLo:46, refHi:122, refLoM:50, refHiM:116, refLoF:46, refHiF:122, validFrom:'2025-06-04', source:'time-dim rescan 2026-06-24 玉里新 ref(earliest 2025-06-04;30pt（full cohort）;前單掃 [病歷號] 誤為 2025-09-22)' },
+      { machine:'vhyl', refLo:46, refHi:122, refLoM:50, refHiM:116, refLoF:46, refHiF:122, validFrom:'2025-05-23', source:'HIS OPDUSR.EXMLIMT 設定(PFKEY 90111200／RTALKP,BEGINDATE 20250523;2026-11-25 經中榮資料庫 L2 查證,男50-116／女46-122 與設定一致);原 time-dim rescan 2026-06-24 以報告首見日 2025-06-04 為起日,改為 HIS 設定生效日' },
     ] },
 
   { id:'TBIL',
@@ -3181,13 +3181,13 @@ function setMachineSource(m) {
 // ═══════════════════════════════════════════════════════════════════════════════
 
 /**
- * Normalize chart number to 9-digit + 1-letter format (e.g. "[病歷號]" -> "[病歷號]").
+ * Normalize chart number to 9-digit + 1-letter format (e.g. "123X" -> "000000123X").
  */
 function formatChartNo(raw) {
   const s = raw.trim();
   if (!s) throw new Error('請輸入病歷號');
   const last = s[s.length - 1];
-  if (!/[a-zA-Z]/.test(last)) throw new Error('病歷號須以英文字母結尾 (如 [病歷號])');
+  if (!/[a-zA-Z]/.test(last)) throw new Error('病歷號須以英文字母結尾 (如 123X)');
   const letter = last.toUpperCase();
   const digitStr = s.slice(0, -1).replace(/\D/g, '');
   if (!digitStr) throw new Error('病歷號中未找到數字');
@@ -3294,7 +3294,7 @@ function todayStr() {
 
 /**
  * Parse patient info from the ernode HTML header.
- * Header text example: "全部醫囑 [病歷號] 王小明 M 51 歲"
+ * Header text example: "全部醫囑 000000123X 王小明 M 51 歲"
  */
 function parsePatientInfo(doc, chartno) {
   const headerText = doc.querySelector('table.Header')?.textContent || '';
@@ -3369,7 +3369,7 @@ function parseOrdersPage(html, chartno, baseUrl) {
 
 /**
  * Fetch all pages of lab orders for a given chart number.
- * @param {string} chartno - Formatted chart number (e.g. "[病歷號]")
+ * @param {string} chartno - Formatted chart number (e.g. "000000123X")
  * @param {Function} onProgress - Callback(fetched, total)
  * @returns {Promise<{orders: Array, patientInfo: Object}>}
  */
