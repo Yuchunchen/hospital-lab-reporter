@@ -1,5 +1,17 @@
 # WORKLOG
 
+## 2026-12-02 — sync patterns：玉里 refHistory 起日依 HIS 設定校正（17 筆 → 2025-05-23；GOT 第三版 → 2026-01-19）
+
+- 作者：claude（Claude Code，vhyl；依 `TASK_BRIEF_vhyl_refhistory_his_validfrom`）
+- 範圍：sync-script + build（三個 html 重產）
+- 變更：修改
+- 檔案：hospital-lab-dialysis.html、hospital-lab-ckd.html、hospital-lab-data.html（皆為 sync／build 產出）
+- 原因：patterns 依 HIS 參考值設定表 `OPDUSR.EXMLIMT` 的 `BEGINDATE`，把玉里 17 筆 refHistory 的 `validFrom` 由 `2025-06-04`（報告首見日推定）改為 `2025-05-23`，GOT 第三版由 `2026-02-02` 改為 `2026-01-19`。上下限未改。項目：TP、Albumin、GOT、GPT、RGT、TBIL、DBIL、HDLC、GluAC、BUN（兩個年齡層）、CREAT、UA、Ca、Fe、TIBC、AFP。
+- 內容：`npm run sync`（`node sync-patterns.js`），未改任何程式。
+- 測試：sync 成功；三個 html 的 patterns 區塊各有 `validFrom:'2025-05-23'` 18 處、`'2026-01-19'` 1 處、`validFrom:'2025-06-04'` 與 `'2026-02-02'` 0 處。patterns 端用真實檔跑 `resolveRef`（vhyl）：TP 2025-05-22→{6.6,8.7}、2025-05-23→{6.4,8.3}；CREAT 2025-05-30 女→{0.5,1}；Fe 2025-05-25 男→{65,175}；BUN 2025-05-25 45 歲男→{8.9,20.6}、60 歲女→{9.8,20.1}；GOT 2026-01-18→{11,34}、2026-01-19 與 01-25→{5,34}；AFP 2025-05-23 下限 0.89；民國年 114/05/23、115/01/19 與西元同結果。vhtt 16 個項目 × 8 個日期 × 性別 × 年齡共 1,152 組結果，修改前後雜湊相同。**未在瀏覽器實際開啟驗證**。
+- 影響：重新整理 html 生效；只影響玉里 2025-05-23～06-03 上述項目與 2026-01-19～02-01 GOT 的判讀，台東不受影響。
+- 相依：patterns 同日 release；viewer 同日 sync。
+
 ## 2026-11-25 — sync patterns：ALP 玉里新版參考值起日 2025-06-04 → 2025-05-23
 
 - 作者：claude（Claude Code，vhyl；patterns 由 Cowork 改 catalog、本機 release）
